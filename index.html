@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerPath AI - AI-Powered Career Advisor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    <!-- Background Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="app-wrap">
+        
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <!-- LANDING PAGE -->
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <div id="landing" class="landing">
+            <div class="landing-badge">✦ AI-Powered Career Advisor</div>
+            <h1>Discover Your<br><span>Perfect Career Path</span></h1>
+            <p>Answer a few quick questions and our AI will match you with the best career paths and internships tailored to your skills, interests, and goals.</p>
+            <button class="btn-start" onclick="startQuiz()">Get Started <span>→</span></button>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="icon">🎯</div>
+                    <h4>Personalized</h4>
+                    <p>Recommendations built around your unique profile</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">💬</div>
+                    <h4>Chat to Explore</h4>
+                    <p>Not sure? Chat with AI to discover your path</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📈</div>
+                    <h4>Actionable</h4>
+                    <p>Clear next steps and skills to develop</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <!-- QUIZ -->
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <div id="quiz" class="quiz-wrap" style="display: none;">
+            <div class="quiz-header">
+                <div class="quiz-progress-bar">
+                    <div id="quiz-progress-fill" class="quiz-progress-fill"></div>
+                </div>
+                <span id="quiz-step-label" class="quiz-step-label">1 / 5</span>
+            </div>
+
+            <div id="error-box" class="error-box" style="display: none;"></div>
+
+            <div class="quiz-card">
+                <h2 id="quiz-question"></h2>
+                <div id="quiz-content"></div>
+                <div class="quiz-nav">
+                    <button class="btn-back" id="btn-back" onclick="handleBack()">← Back</button>
+                    <button class="btn-next" id="btn-next" onclick="handleNext()">Continue →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <!-- CHATBOT -->
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <div id="chatbot" class="chat-wrap" style="display: none;">
+            <!-- Header -->
+            <div class="chat-top">
+                <div class="chat-avatar">🤖</div>
+                <div class="chat-top-info">
+                    <h3>CareerPath AI</h3>
+                    <p>Your personal career exploration advisor</p>
+                </div>
+                <div class="chat-badge">Live</div>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="chat-messages"></div>
+
+            <!-- Continue button (appears when bot suggests it) -->
+            <button id="continue-quiz-btn" class="continue-quiz-btn" style="display: none;" onclick="continueFromChat()">
+                ✨ Continue with Quiz →
+            </button>
+
+            <!-- Input -->
+            <div class="chat-input-row">
+                <input id="chat-input" class="chat-input" type="text" placeholder="Type your message…" onkeydown="if(event.key==='Enter') sendMessage()">
+                <button class="btn-send" onclick="sendMessage()">
+                    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <!-- LOADING -->
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <div id="loading" class="loading-screen" style="display: none;">
+            <div class="spinner"></div>
+            <h2>Analyzing your profile…</h2>
+            <p>Our AI is matching you with the best opportunities.</p>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <!-- RESULTS -->
+        <!-- ═══════════════════════════════════════════════════════════════════════ -->
+        <div id="results" class="results-wrap" style="display: none;">
+            <div class="results-header">
+                <h1>Hi <span id="results-name"></span>, here's your<br><span>Career Roadmap</span></h1>
+                <p>Personalized recommendations based on your profile</p>
+            </div>
+
+            <!-- Tip -->
+            <div id="results-tip" style="background: rgba(67,233,123,0.08); border: 1px solid rgba(67,233,123,0.2); border-radius: 16px; padding: 18px 22px; margin-bottom: 40px; display: flex; gap: 12px; align-items: flex-start;">
+                <span style="font-size: 22px;">💡</span>
+                <p style="font-size: 14px; color: #7edbaa; line-height: 1.6;"></p>
+            </div>
+
+            <!-- Career Paths -->
+            <div class="results-section-title">Career Paths</div>
+            <div id="career-cards" class="career-cards"></div>
+
+            <!-- Roadmap CTA -->
+            <div class="roadmap-cta" id="roadmap-cta" style="display: none;">
+                <div class="roadmap-icon">🗺️</div>
+                <h3>Want to know how to break into this field?</h3>
+                <p>Get a complete step-by-step learning roadmap tailored to your interests</p>
+                <button class="roadmap-cta-button" id="view-roadmap-btn" onclick="viewRoadmap()">
+                    📍 View Learning Roadmap
+                </button>
+            </div>
+
+            <!-- Internships -->
+            <div class="results-section-title">Recommended Internships</div>
+            <div id="internship-cards" class="internship-cards"></div>
+
+            <!-- Skills -->
+            <div class="skills-section">
+                <div class="results-section-title">Skills to Develop</div>
+                <div id="skills-grid" class="skills-grid"></div>
+            </div>
+
+            <button class="btn-restart" onclick="restart()">↩ Start Over</button>
+        </div>
+
+    </div>
+    <div class="roadmap-container">
+        <!-- Back Button -->
+        <button class="back-button" onclick="goBack()">
+            ← Back to Results
+        </button>
+
+        <!-- Header Section -->
+        <div class="roadmap-header">
+            <div class="domain-icon" id="domain-icon">💻</div>
+            <h1 id="roadmap-title">Technology Career Roadmap</h1>
+            <p id="roadmap-description">Your step-by-step guide to becoming job-ready</p>
+            <div class="timeline-badge">
+                <span class="timeline-icon">⏱️</span>
+                <span id="timeline-text">6-12 months to job-ready</span>
+            </div>
+        </div>
+
+        <!-- Progress Tracker (Optional) -->
+        <div class="progress-section">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p class="progress-text">Complete each phase to track your progress</p>
+        </div>
+
+        <!-- Learning Phases -->
+        <div class="phases-container" id="phases-container">
+            <!-- Phases will be dynamically inserted here -->
+        </div>
+
+        <!-- Pro Tips Section -->
+        <div class="pro-tips-section">
+            <h2>💡 Pro Tips for Success</h2>
+            <div class="tips-grid" id="tips-grid">
+                <!-- Tips will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Resources Section -->
+        <div class="additional-resources">
+            <h2>📚 Recommended Learning Platforms</h2>
+            <div class="resource-cards" id="resource-cards">
+                <!-- Resources will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="cta-section">
+            <h2>Ready to Start Your Journey?</h2>
+            <p>Begin with Phase 1 and work your way through. Remember, consistency beats intensity!</p>
+            <button class="cta-button" onclick="goBack()">View Career Recommendations</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
